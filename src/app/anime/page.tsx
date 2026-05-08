@@ -1,0 +1,77 @@
+"use client";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
+
+export default function AnimePage() {
+  const [animeList, setAnimeList] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/media")
+      .then(res => res.json())
+      .then(data => {
+        if (Array.isArray(data)) {
+          const animeOnly = data.filter((item: any) => item.type === "Anime");
+          setAnimeList(animeOnly);
+        }
+        setLoading(false);
+      })
+      .catch(err => {
+        console.error(err);
+        setLoading(false);
+      });
+  }, []);
+
+  return (
+    <main className="min-h-screen pt-32 pb-20 px-6 md:px-20 bg-[#050505]">
+      <header className="mb-16 text-center md:text-left">
+        <h2 className="text-6xl md:text-9xl font-black uppercase tracking-tighter opacity-10 absolute left-10 top-20 -z-10">ANIME</h2>
+        <h1 className="text-4xl md:text-6xl font-black uppercase tracking-tighter text-transparent bg-clip-text bg-gradient-to-r from-purple-500 to-cyan-400">
+          Latest Episodes
+        </h1>
+        <p className="text-gray-400 mt-4 text-sm md:text-lg max-w-2xl uppercase tracking-widest font-bold">
+          Streaming the best anime in high quality.
+        </p>
+      </header>
+
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {[1, 2, 3, 4].map(i => (
+            <div key={i} className="h-64 bg-[#111] animate-pulse rounded-xl" />
+          ))}
+        </div>
+      ) : animeList.length > 0 ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+          {animeList.map((item: any) => (
+            <Link 
+              href={`/watch/${item._id}`}
+              key={item._id} 
+              className="relative bg-[#111] rounded-xl overflow-hidden border border-white/10 hover:scale-95 transition-all duration-500 cursor-pointer group shadow-2xl"
+            >
+              <div className="aspect-video overflow-hidden">
+                {item.thumbnailUrl ? (
+                  <img src={item.thumbnailUrl} alt={item.title} className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700" />
+                ) : (
+                  <div className="w-full h-full bg-gradient-to-br from-purple-900 to-black flex items-center justify-center">
+                    <span className="text-4xl">🎬</span>
+                  </div>
+                )}
+              </div>
+              <div className="p-4">
+                <h3 className="font-black text-xl uppercase truncate text-white">{item.title}</h3>
+                <div className="flex gap-2 mt-3">
+                  <span className="bg-purple-600 text-[10px] px-2 py-1 rounded font-bold text-white">EP {item.number}</span>
+                  <span className="bg-gray-800 text-[10px] px-2 py-1 rounded font-bold text-gray-400">HD QUALITY</span>
+                </div>
+              </div>
+            </Link>
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-20 text-gray-500 font-bold uppercase tracking-widest">
+          No anime found. Check back later!
+        </div>
+      )}
+    </main>
+  );
+}
